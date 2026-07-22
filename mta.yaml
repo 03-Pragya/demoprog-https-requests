@@ -1,0 +1,57 @@
+_schema-version: 3.3.0
+ID: demoprog
+version: 1.0.0
+description: "A simple CAP project."
+parameters:
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production
+modules:
+  - name: demoprog-srv
+    type: nodejs
+    path: gen/srv
+    parameters:
+      instances: 1
+      buildpack: nodejs_buildpack
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api # required by consumers of CAP services (e.g. approuter)
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: demoprog-auth
+      - name: demoprog-logging
+
+resources:
+  - name: demoprog-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: demoprog-${org}-${space}
+        tenant-mode: dedicated
+        oauth2-configuration:
+          credential-types:
+            - "binding-secret"
+            - "x509"
+        role-collections:
+          - name: 'BookViewer (demoprog ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.BookViewer'
+          - name: 'BookAdmin (demoprog ${org}-${space})'
+            description: 'generated'
+            role-template-references:
+              - '$XSAPPNAME.BookAdmin'
+  - name: demoprog-logging
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: application-logs
+      service-plan: lite

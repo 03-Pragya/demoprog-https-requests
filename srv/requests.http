@@ -1,0 +1,36 @@
+### Get All Books
+GET http://localhost:4004/odata/v4/browse/Books
+
+###
+
+### Get Book by ID
+GET http://localhost:4004/odata/v4/browse/Books(150)
+
+###
+
+### Add Book
+POST http://localhost:4004/odata/v4/browse/Books
+Content-Type: application/json
+
+{
+  "ID": 99,
+  "title": "testbook",
+  "stock": 34,
+  "status": "B"
+}
+
+###
+
+### Update Book
+PATCH http://localhost:4004/odata/v4/browse/Books(99)
+Content-Type: application/json
+
+{
+  "stock": 50,
+  "status": "Available"
+}
+
+###
+
+### Delete Book
+DELETE http://localhost:4004/odata/v4/browse/Books(99)
